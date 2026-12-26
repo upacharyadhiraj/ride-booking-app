@@ -1,0 +1,33 @@
+# Compiled output
+target/
+*.class
+*.jar
+*.war
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.local.properties
+application-secret*.properties
+*.pem
+*.key
+
+# Database dumps & backups
+*.dump
+*.bak
+
+# Logs
+*.log
+
+# IDE files
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db

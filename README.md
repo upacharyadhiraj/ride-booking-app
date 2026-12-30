@@ -1,9 +1,10 @@
-# Ride Booking Application Backend
+# Ride Booking Application (Full Stack)
 
-A Spring Boot + Spring Data JPA + Hibernate + Spring Security (JWT) + PostgreSQL REST API for a Ride Booking system. Evolved directly from the original Hibernate console project while preserving its entity model, enums, and package structure.
+A full-stack Ride Booking platform built with **React + Vite** on the frontend and **Java, Spring Boot 3.5, Spring Data JPA, Hibernate, Spring Security (JWT), and PostgreSQL** on the backend.
 
 ## Technology Stack
 
+### Backend
 - **Java 17+** (verified on JDK 24)
 - **Spring Boot 3.5.16** (Spring MVC, Spring Data JPA, Spring Validation, Spring Security)
 - **Hibernate 6** / Jakarta Persistence 3
@@ -11,6 +12,13 @@ A Spring Boot + Spring Data JPA + Hibernate + Spring Security (JWT) + PostgreSQL
 - **PostgreSQL** (runtime) / **H2** (test scope only)
 - **Maven** (with included Maven Wrapper `mvnw` / `mvnw.cmd`)
 - **JUnit 5, Mockito, MockMvc**
+
+### Frontend
+- **React 18** + **Vite 5** (JavaScript, HTML5, CSS3)
+- **React Router DOM 6** (role-based protected routing)
+- **Axios** (centralized client with JWT & error interceptors)
+- **Lucide React** (icons)
+- **Recharts** (admin analytics charts backed by live API data)
 
 ## Architecture Overview
 
@@ -225,8 +233,45 @@ Response (`201 Created`):
 }
 ```
 
+## User Roles
+
+| Role | Portal Route | Key Capabilities |
+| --- | --- | --- |
+| `USER` | `/user/dashboard` | Estimate fares, request rides, create/confirm/cancel bookings, view history & transactions, update profile |
+| `DRIVER` | `/driver/dashboard` | Toggle availability, accept/reject assigned rides, start/complete trips, view earnings & history, update vehicle |
+| `ADMIN` | `/admin/dashboard` | Live metrics & charts, manage/view users, drivers, rides, bookings & transactions |
+
+## Frontend Setup & Running
+
+1. Configure the backend URL in `frontend/.env` (copy from `frontend/.env.example`):
+   ```env
+   VITE_API_BASE_URL=http://localhost:8080
+   # Use http://localhost:8081 if port 8080 is occupied on your machine
+   ```
+   *(The backend CORS config already allows `http://localhost:5173` and `http://localhost:3000`.)*
+2. Install dependencies and start the Vite dev server:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   Open **`http://localhost:5173`**.
+3. Production build:
+   ```bash
+   npm run build
+   npm run preview
+   ```
+
 ## Postman Testing
 
 Import `postman/RideBookingApp.postman_collection.json` into Postman (49 requests across 8 folders). Run requests in folder order (`0` → `6`): test scripts assert status codes and automatically save `userToken`, `driverToken`, `driverId`, `rideId`, `rideCode`, `cancelRideId`, `bookingId`, `bookingCode`, and `cancelBookingId`.
 
 To test folder `7. Admin`, start the server with `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment variables set, then execute **Login Admin** to populate `adminToken`.
+
+## Screenshots
+
+Add screenshots of the deployed or local UI under `docs/screenshots/`:
+- Landing Page (`/` — Hero & Instant Fare Estimator)
+- Rider Dashboard & 7-Step Ride Booking Flow (`/user/dashboard`, `/user/book`)
+- Driver Dashboard (`/driver/dashboard`)
+- Admin Analytics Dashboard (`/admin/dashboard`)

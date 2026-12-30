@@ -65,7 +65,7 @@ export default function AdminDashboard() {
       <div className="flex justify-between items-center flex-wrap gap-3">
         <div>
           <h1 style={{ fontSize: '1.65rem', fontWeight: 800 }}>Admin Dashboard</h1>
-          <p className="text-sm text-muted">Live metrics fetched directly from PostgreSQL via `/api/admin/summary`</p>
+          <p className="text-sm text-muted">Live metrics fetched directly from PostgreSQL</p>
         </div>
         <button type="button" className="btn btn-outline btn-sm" onClick={loadSummary}>
           <RefreshCw size={15} /> Refresh Metrics

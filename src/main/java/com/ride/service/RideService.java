@@ -290,6 +290,10 @@ public class RideService {
                 booking.setBookingStatus(BookingStatus.CANCELLED);
                 booking.setCancelledAt(Instant.now());
                 bookingRepository.save(booking);
+                transactionRepository.findFirstByBooking_IdOrderByCreatedAtDesc(booking.getId()).ifPresent(tx -> {
+                    tx.setPaymentStatus(tx.getPaymentStatus() == PaymentStatus.PAID ? PaymentStatus.REFUNDED : PaymentStatus.FAILED);
+                    transactionRepository.save(tx);
+                });
             }
         });
 

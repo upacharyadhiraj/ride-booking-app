@@ -1,10 +1,14 @@
 package com.ride.service;
 
 import com.ride.dto.ride.RideResponse;
+import com.ride.entity.Booking;
 import com.ride.entity.Driver;
 import com.ride.entity.Ride;
+import com.ride.entity.Transaction;
 import com.ride.entity.User;
+import com.ride.enums.BookingStatus;
 import com.ride.enums.DriverStatus;
+import com.ride.enums.PaymentStatus;
 import com.ride.enums.RideStatus;
 import com.ride.enums.Role;
 import com.ride.enums.VehicleType;
@@ -145,5 +149,45 @@ class RideServiceTest {
         assertThat(response.finalFare()).isEqualTo(200.0);
         assertThat(response.completedAt()).isNotNull();
         assertThat(driver.getDriverStatus()).isEqualTo(DriverStatus.AVAILABLE);
+    }
+
+    @Test
+    void cancelRide_syncsBookingCancelledAndTransactionFailed() {
+        authenticate(10, Role.USER);
+        User user = new User();
+        user.setId(10);
+        user.setName("Passenger");
+
+        Ride ride = new Ride();
+        ride.setId(103);
+        ride.setRideCode("RIDE-99990000");
+        ride.setUser(user);
+        ride.setVehicleType(VehicleType.MINI);
+        ride.setRideStatus(RideStatus.REQUESTED);
+
+        Booking booking = new Booking();
+        booking.setId(50);
+        booking.setRide(ride);
+        booking.setUser(user);
+        booking.setBookingStatus(BookingStatus.CONFIRMED);
+
+        Transaction tx = new Transaction();
+        tx.setId(70);
+        tx.setBooking(booking);
+        tx.setUser(user);
+        tx.setPaymentStatus(PaymentStatus.PENDING);
+
+        when(rideRepository.findById(103)).thenReturn(Optional.of(ride));
+        when(bookingRepository.findByRide_Id(103)).thenReturn(Optional.of(booking));
+        when(transactionRepository.findFirstByBooking_IdOrderByCreatedAtDesc(50)).thenReturn(Optional.of(tx));
+        when(bookingRepository.save(any(Booking.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(transactionRepository.save(any(Transaction.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(rideRepository.save(any(Ride.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        RideResponse response = rideService.cancelRide(103, "Change of plans");
+
+        assertThat(response.rideStatus()).isEqualTo(RideStatus.CANCELLED);
+        assertThat(booking.getBookingStatus()).isEqualTo(BookingStatus.CANCELLED);
+        assertThat(tx.getPaymentStatus()).isEqualTo(PaymentStatus.FAILED);
     }
 }
